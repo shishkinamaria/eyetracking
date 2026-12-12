@@ -109,8 +109,44 @@ psychoJS.start({
     {'name': 'calibration_trials.xlsx', 'path': 'calibration_trials.xlsx'},
     {'name': 'validation_trials.xlsx', 'path': 'validation_trials.xlsx'},
     {'name': 'stimuli.xlsx', 'path': 'stimuli.xlsx'},
-    {'name': 'stim1.jpg', 'path': 'stim1.jpg'},
-    {'name': 'stim2.jpg', 'path': 'stim2.jpg'},
+    {'name': 'obj_11.png', 'path': 'obj_11.png'},
+    {'name': 'obj_12.png', 'path': 'obj_12.png'},
+    {'name': 'obj_13.png', 'path': 'obj_13.png'},
+    {'name': 'obj_14.png', 'path': 'obj_14.png'},
+    {'name': 'obj_15.png', 'path': 'obj_15.png'},
+    {'name': 'obj_21.png', 'path': 'obj_21.png'},
+    {'name': 'obj_22.png', 'path': 'obj_22.png'},
+    {'name': 'obj_23.png', 'path': 'obj_23.png'},
+    {'name': 'obj_24.png', 'path': 'obj_24.png'},
+    {'name': 'obj_25.png', 'path': 'obj_25.png'},
+    {'name': 'obj_31.png', 'path': 'obj_31.png'},
+    {'name': 'obj_32.png', 'path': 'obj_32.png'},
+    {'name': 'obj_33.png', 'path': 'obj_33.png'},
+    {'name': 'obj_34.png', 'path': 'obj_34.png'},
+    {'name': 'obj_35.png', 'path': 'obj_35.png'},
+    {'name': 'obj_41.png', 'path': 'obj_41.png'},
+    {'name': 'obj_42.png', 'path': 'obj_42.png'},
+    {'name': 'obj_43.png', 'path': 'obj_43.png'},
+    {'name': 'obj_44.png', 'path': 'obj_44.png'},
+    {'name': 'obj_45.png', 'path': 'obj_45.png'},
+    {'name': 'man_11.png', 'path': 'man_11.png'},
+    {'name': 'man_12.png', 'path': 'man_12.png'},
+    {'name': 'man_13.png', 'path': 'man_13.png'},
+    {'name': 'man_14.png', 'path': 'man_14.png'},
+    {'name': 'man_15.png', 'path': 'man_15.png'},
+    {'name': 'man_16.png', 'path': 'man_16.png'},
+    {'name': 'man_17.png', 'path': 'man_17.png'},
+    {'name': 'man_18.png', 'path': 'man_18.png'},
+    {'name': 'man_19.png', 'path': 'man_19.png'},
+    {'name': 'man_21.png', 'path': 'man_21.png'},
+    {'name': 'man_22.png', 'path': 'man_22.png'},
+    {'name': 'man_23.png', 'path': 'man_23.png'},
+    {'name': 'man_24.png', 'path': 'man_24.png'},
+    {'name': 'man_25.png', 'path': 'man_25.png'},
+    {'name': 'man_26.png', 'path': 'man_26.png'},
+    {'name': 'man_27.png', 'path': 'man_27.png'},
+    {'name': 'man_28.png', 'path': 'man_28.png'},
+    {'name': 'man_29.png', 'path': 'man_29.png'},
     {'name': 'default.png', 'path': 'https://pavlovia.org/assets/default/default.png'},
   ]
 });
@@ -165,6 +201,7 @@ var validation_trialClock;
 var val_dot;
 var stim_trialClock;
 var stim_image;
+var key_resp;
 var globalClock;
 var routineTimer;
 async function experimentInit() {
@@ -316,11 +353,13 @@ async function experimentInit() {
     ori : 0.0, 
     pos : [0, 0], 
     draggable: false,
-    size : [0.8, 0.5],
+    size : undefined,
     color : new util.Color([1,1,1]), opacity : undefined,
     flipHoriz : false, flipVert : false,
     texRes : 128.0, interpolate : true, depth : 0.0 
   });
+  key_resp = new core.Keyboard({psychoJS: psychoJS, clock: new util.Clock(), waitForStart: true});
+  
   // Create some handy timers
   globalClock = new util.Clock();  // to track the time since experiment started
   routineTimer = new util.CountdownTimer();  // to track time remaining of each (non-slip) routine
@@ -1344,6 +1383,7 @@ function validation_trialRoutineEnd(snapshot) {
 
 
 var stim_trialMaxDurationReached;
+var _key_resp_allKeys;
 var stim_trialMaxDuration;
 var stim_trialComponents;
 function stim_trialRoutineBegin(snapshot) {
@@ -1356,10 +1396,11 @@ function stim_trialRoutineBegin(snapshot) {
     continueRoutine = true; // until we're told otherwise
     // keep track of whether this Routine was forcibly ended
     routineForceEnded = false;
-    stim_trialClock.reset(routineTimer.getTime());
-    routineTimer.add(5.000000);
+    stim_trialClock.reset();
+    routineTimer.reset();
     stim_trialMaxDurationReached = false;
     // update component parameters for each repeat
+    stim_image.setPos((0, $coordinates));
     stim_image.setImage(stim_file);
     // start recording gaze for this trial
     gazeStart();
@@ -1369,11 +1410,15 @@ function stim_trialRoutineBegin(snapshot) {
       const _ar = (_res.naturalWidth || _res.width) / (_res.naturalHeight || _res.height);
       stim_image.size = _ar >= 1 ? [0.8, 0.8 / _ar] : [0.8 * _ar, 0.8];
     } catch (e) { console.warn('could not read image size', e); }
+    key_resp.keys = undefined;
+    key_resp.rt = undefined;
+    _key_resp_allKeys = [];
     psychoJS.experiment.addData('stim_trial.started', globalClock.getTime());
     stim_trialMaxDuration = null
     // keep track of which components have finished
     stim_trialComponents = [];
     stim_trialComponents.push(stim_image);
+    stim_trialComponents.push(key_resp);
     
     for (const thisComponent of stim_trialComponents)
       if ('status' in thisComponent)
@@ -1406,7 +1451,7 @@ function stim_trialRoutineEachFrame() {
     if (stim_image.status === PsychoJS.Status.STARTED) {
     }
     
-    frameRemains = 0.0 + 5.0 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
+    frameRemains = 0.0 + 10 - psychoJS.window.monitorFramePeriod * 0.75;// most of one frame period left
     if (stim_image.status === PsychoJS.Status.STARTED && t >= frameRemains) {
       // keep track of stop time/frame for later
       stim_image.tStop = t;  // not accounting for scr refresh
@@ -1414,6 +1459,35 @@ function stim_trialRoutineEachFrame() {
       // update status
       stim_image.status = PsychoJS.Status.FINISHED;
       stim_image.setAutoDraw(false);
+    }
+    
+    
+    // *key_resp* updates
+    if (t >= 0.0 && key_resp.status === PsychoJS.Status.NOT_STARTED) {
+      // keep track of start time/frame for later
+      key_resp.tStart = t;  // (not accounting for frame time here)
+      key_resp.frameNStart = frameN;  // exact frame index
+      
+      // keyboard checking is just starting
+      psychoJS.window.callOnFlip(function() { key_resp.clock.reset(); });  // t=0 on next screen flip
+      psychoJS.window.callOnFlip(function() { key_resp.start(); }); // start on screen flip
+      psychoJS.window.callOnFlip(function() { key_resp.clearEvents(); });
+    }
+    
+    // if key_resp is active this frame...
+    if (key_resp.status === PsychoJS.Status.STARTED) {
+      let theseKeys = key_resp.getKeys({
+        keyList: typeof 'space' === 'string' ? ['space'] : 'space', 
+        waitRelease: false
+      });
+      _key_resp_allKeys = _key_resp_allKeys.concat(theseKeys);
+      if (_key_resp_allKeys.length > 0) {
+        key_resp.keys = _key_resp_allKeys[_key_resp_allKeys.length - 1].name;  // just the last key pressed
+        key_resp.rt = _key_resp_allKeys[_key_resp_allKeys.length - 1].rt;
+        key_resp.duration = _key_resp_allKeys[_key_resp_allKeys.length - 1].duration;
+        // a response ends the routine
+        continueRoutine = false;
+      }
     }
     
     // check for quit (typically the Esc key)
@@ -1435,7 +1509,7 @@ function stim_trialRoutineEachFrame() {
       }
     
     // refresh the screen if continuing
-    if (continueRoutine && routineTimer.getTime() > 0) {
+    if (continueRoutine) {
       return Scheduler.Event.FLIP_REPEAT;
     } else {
       return Scheduler.Event.NEXT;
@@ -1455,12 +1529,21 @@ function stim_trialRoutineEnd(snapshot) {
     psychoJS.experiment.addData('stim_trial.stopped', globalClock.getTime());
     // save the gaze points of this trial into the column gaze_data
     gazeStop('gaze_data');
-    if (routineForceEnded) {
-        routineTimer.reset();} else if (stim_trialMaxDurationReached) {
-        stim_trialClock.add(stim_trialMaxDuration);
-    } else {
-        stim_trialClock.add(5.000000);
+    // update the trial handler
+    if (currentLoop instanceof MultiStairHandler) {
+      currentLoop.addResponse(key_resp.corr, level);
     }
+    psychoJS.experiment.addData('key_resp.keys', key_resp.keys);
+    if (typeof key_resp.keys !== 'undefined') {  // we had a response
+        psychoJS.experiment.addData('key_resp.rt', key_resp.rt);
+        psychoJS.experiment.addData('key_resp.duration', key_resp.duration);
+        routineTimer.reset();
+        }
+    
+    key_resp.stop();
+    // the Routine "stim_trial" was not non-slip safe, so reset the non-slip timer
+    routineTimer.reset();
+    
     // Routines running outside a loop should always advance the datafile row
     if (currentLoop === psychoJS.experiment) {
       psychoJS.experiment.nextEntry(snapshot);
